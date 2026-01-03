@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boss Aman Gaming Hub</title>
+    <style>
+        :root {
+            --primary: #ff4757;
+            --dark: #2f3542;
+            --gold: #ffa502;
+        }
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: #1e1e1e;
+            color: white;
+            overflow-x: hidden;
+            text-align: center;
+        }
+
+        /* Start Screen */
+        #start-screen {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle, #2f3542, #000);
+        }
+
+        .boss-btn {
+            padding: 20px 50px;
+            font-size: 2rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 20px var(--primary);
+            transition: transform 0.2s;
+        }
+
+        .boss-btn:hover { transform: scale(1.1); }
+
+        /* Game Menu */
+        #game-menu { display: none; padding: 20px; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            max-width: 1000px;
+            margin: auto;
+        }
+        .card {
+            background: #333;
+            padding: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .card:hover { border-color: var(--gold); }
+
+        /* Game Viewport */
+        #game-stage {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: black;
+            flex-direction: column;
+        }
+        canvas { background: #444; max-width: 100%; height: auto; margin: auto; }
+        .back-btn { position: absolute; top: 10px; left: 10px; z-index: 10; padding: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="start-screen">
+        <h1 style="font-size: 3rem; margin-bottom: 30px;">BOSS AMAN</h1>
+        <button class="boss-btn" onclick="showMenu()">START GAME</button>
+    </div>
+
+    <div id="game-menu">
+        <h2>Select Your Challenge</h2>
+        <div class="grid">
+            <div class="card" onclick="startGame('moto')">
+                <h3>🏍️ Moto Racing</h3>
+                <p>Tilt phone to steer!</p>
+            </div>
+            <div class="card" onclick="startGame('ludo')">
+                <h3>🎲 Classic Ludo</h3>
+                <p>Real dice & music</p>
+            </div>
+            <div class="card" onclick="startGame('snake')">
+                <h3>🐍 Horror Snakes</h3>
+                <p>Beware the screams...</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="game-stage">
+        <button class="back-btn" onclick="quitGame()">⬅ Back to Menu</button>
+        <h2 id="game-title"></h2>
+        <canvas id="gameCanvas" width="400" height="600"></canvas>
+        <div id="game-ui" style="padding: 20px;"></div>
+    </div>
+
+    <script>
+        const gameStage = document.getElementById('game-stage');
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let activeGame = null;
+
+        function showMenu() {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-menu').style.display = 'block';
+        }
+
+        function startGame(type) {
+            document.getElementById('game-menu').style.display = 'none';
+            gameStage.style.display = 'flex';
+            document.getElementById('game-title').innerText = type.toUpperCase();
+            activeGame = type;
+            initGame(type);
+        }
+
+        function quitGame() {
+            gameStage.style.display = 'none';
+            document.getElementById('game-menu').style.display = 'block';
+            activeGame = null;
+        }
+
+        // --- GAME LOGIC ---
+
+        function initGame(type) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            if(type === 'moto') {
+                playSimpleSound(440, 0.5); // Engine start hum
+                // Device Tilt Logic
+                window.addEventListener('deviceorientation', handleTilt);
+                drawMoto();
+            } 
+            else if(type === 'ludo') {
+                playMusic(); // Background music
+                drawLudoBoard();
+            }
+            else if(type === 'snake') {
+                playHorrorSound();
+                drawSnakeLadder();
+            }
+        }
+
+        // 1. MOTO RACING SIMULATION
+        function drawMoto() {
+            ctx.fillStyle = "gray";
+            ctx.fillRect(50, 0, 300, 600); // Road
+            ctx.fillStyle = "red";
+            ctx.fillRect(180, 500, 40, 70); // Bike
+            ctx.fillStyle = "white";
+            ctx.fillText("TILT PHONE TO MOVE", 150, 300);
+        }
+
+        function handleTilt(event) {
+            if(activeGame !== 'moto') return;
+            let tilt = event.gamma; // Left/Right tilt
+            // Logic to move bike based on 'tilt' value
+        }
+
+        // 2. LUDO SIMULATION
+        function drawLudoBoard() {
+            // Drawing a simplified Ludo grid
+            ctx.fillStyle = "white";
+            ctx.fillRect(50, 150, 300, 300);
+            ctx.strokeStyle = "black";
+            ctx.strokeRect(50, 150, 300, 300);
+            document.getElementById('game-ui').innerHTML = '<button onclick="rollDice()">ROLL DICE 🎲</button>';
+        }
+
+        // 3. SNAKE & LADDER (HORROR)
+        function drawSnakeLadder() {
+            ctx.fillStyle = "#1a0000";
+            ctx.fillRect(0,0,400,600);
+            ctx.fillStyle = "red";
+            ctx.font = "20px Georgia";
+            ctx.fillText("THE SNAKE IS WATCHING...", 80, 100);
+        }
+
+        // --- AUDIO ENGINE ---
+        function playSimpleSound(freq, duration) {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            osc.type = 'sawtooth'; // Motor sound
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            osc.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playHorrorSound() {
+            // Simulated horror whisper/wind
+            playSimpleSound(100, 2);
+            setTimeout(() => playSimpleSound(50, 1), 500);
+        }
+
+        function playMusic() {
+            // Simple synth melody for Ludo
+            const notes = [261, 329, 392, 523];
+            notes.forEach((n, i) => {
+                setTimeout(() => playSimpleSound(n, 0.5), i * 500);
+            });
+        }
+
+    </script>
+</body>
+</html>
